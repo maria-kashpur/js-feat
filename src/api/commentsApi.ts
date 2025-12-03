@@ -1,18 +1,42 @@
-import baseApi from './baseApi'
+import baseApi, { createURL } from "./baseApi";
+import { EXPAND_VALUES, POINTS } from "./constants";
 
-export const getCommentsByPost = (postId, page) => {
-    return baseApi.get(`/posts/${postId}/comments?_page=${page}&limit=10&_expand=user&_sort=createAt`)
-}
+const LIMIT_DEFAULT = "10";
 
-export const getCommentsByUser = (userId, page) => {
-    return baseApi.get(`/comments?userId=${userId}&_page=${page}&limit=10&_expand=user&_expand=post`)
-}
+export const getCommentsByPost = (postId: string, page: string) => {
+  const url = createURL(`${POINTS.posts}/${postId}${POINTS.comments}`, {
+    page,
+    limit: LIMIT_DEFAULT,
+    expand: EXPAND_VALUES.user,
+    sort: "createAt",
+  });
 
-export const getCommentsSearch = (search, page) => {
-    return baseApi.get(`/comments?q=${search}&_page=${page}&limit=10&_expand=user&_expand=post`)
-}
+  return baseApi.get(url);
+};
+
+export const getCommentsByUser = (userId: string, page: string) => {
+  const url = createURL(POINTS.comments, {
+    userId,
+    page,
+    limit: LIMIT_DEFAULT,
+    expand: [EXPAND_VALUES.user, EXPAND_VALUES.post],
+  });
+
+  return baseApi.get(url);
+};
+
+export const getCommentsSearch = (search: string, page: string) => {
+  const url = createURL(POINTS.comments, {
+    search,
+    page,
+    limit: LIMIT_DEFAULT,
+    expand: [EXPAND_VALUES.user, EXPAND_VALUES.post],
+  });
+
+  return baseApi.get(url);
+};
 
 export default {
-    getCommentsByPost,
-    getCommentsByUser,
-}
+  getCommentsByPost,
+  getCommentsByUser,
+};

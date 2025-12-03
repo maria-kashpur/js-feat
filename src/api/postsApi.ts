@@ -1,24 +1,50 @@
-import baseApi from './baseApi'
+import baseApi, { createURL } from "./baseApi";
+import { EXPAND_VALUES, POINTS } from "./constants";
 
-export const getPosts = (page) => {
-    return baseApi.get(`/posts?_page=${page}&limit=10&_expand=user`)
-}
+const LIMIT_DEFAULT = "5";
 
-export const getPostsByUser = (userId, page) => {
-    return baseApi.get(`/posts?userId=${userId}&_page=${page}&limit=10&_expand=user`)
-}
+export const getPosts = (page: string) => {
+  const url = createURL(POINTS.posts, {
+    page,
+    limit: LIMIT_DEFAULT,
+    expand: EXPAND_VALUES.user,
+  });
 
-export const getPostById = (postId) => {
-    return baseApi.get(`/posts/${postId}?_expand=user`)
-}
+  return baseApi.get(url);
+};
 
-export const getPostsSearch = (search, page) => {
-    return baseApi.get(`/posts?q=${search}&_page=${page}&limit=10&_expand=user`)
-}
+export const getPostsByUser = (userId: string, page: string) => {
+  const url = createURL(POINTS.posts, {
+    userId,
+    page,
+    limit: LIMIT_DEFAULT,
+    expand: EXPAND_VALUES.user,
+  });
+
+  return baseApi.get(url);
+};
+
+export const getPostById = (postId: string) => {
+  const url = createURL(`${POINTS.posts}/${postId}`, {
+    expand: EXPAND_VALUES.user,
+  });
+  return baseApi.get(url);
+};
+
+export const getPostsSearch = (search: string, page: string) => {
+    const url = createURL(POINTS.posts, {
+      search,
+      page,
+      limit: LIMIT_DEFAULT,
+      expand: EXPAND_VALUES.user,
+    });
+
+    return baseApi.get(url);
+};
 
 export default {
-    getPosts,
-    getPostsByUser,
-    getPostById,
-    getPostsSearch,
-}
+  getPosts,
+  getPostsByUser,
+  getPostById,
+  getPostsSearch,
+};
