@@ -1,14 +1,13 @@
-import './link-component'
-import './nav-component'
-import './user-avatar'
-import './post-component'
-import './user-component'
-import './list-component'
-import './pagination-component'
-import './post-detail'
-import './comment-component'
-import './date-formatted'
-import './app-component'
-import './fake-form'
-import './modal-dialog'
-
+import "./link-component/link-component";
+import "./nav-component";
+import "./user-avatar";
+import "./post-component";
+import "./user-component";
+import "./list-component";
+import "./pagination-component";
+import "./post-detail";
+import "./comment-component";
+import "./date-formatted";
+import "./app-component/app-component";
+import "./fake-form";
+import "./modal-dialog";
