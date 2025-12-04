@@ -1,4 +1,5 @@
-import { render, routes, goTo } from '../router';
+import {  goTo } from '../router';
+import { routes } from '../router/routes'; 
 import { getPosts, getPostById } from '../api/postsApi'
 import { getCommentsByPost } from '../api/commentsApi'
 import { getPost, setPost } from '../service/posts'

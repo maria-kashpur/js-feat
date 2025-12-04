@@ -1,0 +1,66 @@
+<style>
+  .comment-block {
+    max-width: 300px;
+    border-radius: 10px;
+    background-color: #fff;
+    padding: 10px;
+    border: 1px solid #ccc;
+    margin: 10px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .comment-block .comment-text {
+    background-color: #eee;
+    padding: 10px;
+    font-family: fantasy;
+    max-height: 200px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .comment-block .comment-user {
+    padding: 10px;
+    font-family: arial;
+    background-color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .comment-block .comment-user .comment-user-details {
+    display: flex;
+    align-items: center;
+  }
+  user-avatar {
+    margin-right: 10px;
+  }
+
+  .post-button {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .post-button:hover {
+    background-color: #ccc;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    color: #fff;
+  }
+</style>
+<div class="comment-block">
+  <div class="comment-text"></div>
+  <div class="bottom-block">
+    <!-- <button class="post-button">Open post</button> -->
+    <div class="comment-user">
+      <div class="comment-user-details">
+        <user-avatar small="true"></user-avatar>
+        <div class="user-name"></div>
+      </div>
+      <date-formatted></date-formatted>
+    </div>
+  </div>
+</div>

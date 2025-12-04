@@ -1,107 +1,147 @@
-import appConstants from "../common/constants";
-import Route from 'route-parser'
+import { routesWithPages } from "./routes";
 
-import MainPage from '../pages/main.template'
-import PostsPage from '../pages/posts.template'
-import UsersPage from '../pages/users.template'
-import PostPage from '../pages/post.template'
-import UserPage from '../pages/user.template'
-import UserPostsPage from '../pages/userPosts.template'
-import UserCommentsPage from '../pages/userComments.template'
+type BlockMap = Record<string, (props: any) => string>;
 
-import topBlock from '../pages/main/top.template'
-import leftBlock from '../pages/main/left.template'
-import rightBlock from '../pages/main/right.template'
-import bottomBlock from '../pages/main/bottom.template'
+export function generatePage (
+  PageComponent: (props: any) => string,
+  blocks: BlockMap = {}
+)  {
+  return (props: any) => {
+    const resolvedBlocks: Record<string, string> = {};
 
+    for (const [key, blockFn] of Object.entries(blocks)) {
+      resolvedBlocks[key] = blockFn(props);
+    }
 
-export const routes = {
-    Main: new Route(appConstants.routes.index),
-    Posts: new Route(appConstants.routes.posts),
-    PostsSearch: new Route(appConstants.routes.postsSearch),
-    Users: new Route(appConstants.routes.users),
-    UsersSearch: new Route(appConstants.routes.usersSearch),
-    Post: new Route(appConstants.routes.post),
-    User: new Route(appConstants.routes.user),
-    UserPosts: new Route(appConstants.routes.userPosts),
-    UserComments: new Route(appConstants.routes.userComments),
-}
-
-const generateMainPage = (props: any) => MainPage({
-    ...props,
-    topBlock: topBlock(props), 
-    leftBlock: leftBlock(props), 
-    rightBlock: rightBlock(props), 
-    bottomBlock: bottomBlock(props),
-})
-
-const routesWithPages = [
-    { route: routes.Main, page: generateMainPage },
-    { route: routes.Posts, page: PostsPage },
-    { route: routes.PostsSearch, page: PostsPage },
-    { route: routes.Users, page: UsersPage },
-    { route: routes.UsersSearch, page: UsersPage },
-    { route: routes.Post, page: PostPage },
-    { route: routes.User, page: UserPage },
-    { route: routes.UserPosts, page: UserPostsPage },
-    { route: routes.UserComments, page: UserCommentsPage },
-]
-
+    return PageComponent({
+      ...props,
+      ...resolvedBlocks,
+    });
+  };
+};
 
 export const getPathRoute = (path: string) => {
-    const target = routesWithPages.find(r => r.route.match(path))
-    if (target) {
-        const params = target.route.match(path)
-        return {
-            page: target.page,
-            route: target.route,
-            params
-        }
-    }
-    return null
-}
+  const target = routesWithPages.find((r) => r.route.match(path));
+  if (target) {
+    const params = target.route.match(path);
+    return {
+      page: target.page,
+      route: target.route,
+      params,
+    };
+  }
+  return null;
+};
 
 export const render = (path: string) => {
-    let result = '<h1>404</h1>'
+  let result = "<h1>404</h1>";
 
-    const pathRoute = getPathRoute(path);
+  const pathRoute = getPathRoute(path);
 
-    if (pathRoute) {
-        const {page, params} = pathRoute;
-        result = page(params as Record<string, any>);
-    }
+  if (pathRoute) {
+    const { page, params } = pathRoute;
+    result = page(params as Record<string, any>);
+  }
 
-    const app = document.querySelector('#app')
-    if (app) app.innerHTML = result
-}
+  const app = document.querySelector("#app");
+  if (app) app.innerHTML = result;
+};
 
 export const goTo = (path: string) => {
-    window.history.pushState({ path }, path, path)
-    render(path)
-}
+  window.history.pushState({ path }, path, path);
+  render(path);
+};
 
 export const getRouterParams = () => {
-    const url = new URL(window.location.href).pathname
-    return getPathRoute(url)
-}
+  const url = new URL(window.location.href).pathname;
+  return getPathRoute(url);
+};
 
 const initRouter = () => {
-    window.addEventListener('popstate', () => {
-        debugger
-        render(new URL(window.location.href).pathname)
-    })
-    document.querySelectorAll('[href^="/"]').forEach(el => {
-        el.addEventListener('click', (e) => {
-            e.preventDefault()
-            if (!e.target || !("href" in e.target)) return;
+  window.addEventListener("popstate", () => {
+    render(new URL(window.location.href).pathname);
+  });
+  document.querySelectorAll('[href^="/"]').forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!e.target || !("href" in e.target)) return;
 
-            const { pathname: path } = new URL(e.target.href as string)
-            goTo(path)
-        })
-    })
-    debugger
-    render(new URL(window.location.href).pathname)
+      const { pathname: path } = new URL(e.target.href as string);
+      goTo(path);
+    });
+  });
+  render(new URL(window.location.href).pathname);
+};
+
+export function compileRoute(pattern: string) {
+  const paramNames: string[] = [];
+  let regexSource = "^";
+
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === ":") {
+      let name = "";
+      i++;
+      while (i < pattern.length && /[A-Za-z0-9_]/.test(pattern[i])) {
+        name += pattern[i++];
+      }
+      i--;
+      paramNames.push(name);
+      regexSource += "([^/]+)";
+    } else if (ch === "*") {
+      let name = "";
+      i++;
+      while (i < pattern.length && /[A-Za-z0-9_]/.test(pattern[i])) {
+        name += pattern[i++];
+      }
+      i--;
+      paramNames.push(name);
+      regexSource += "(.*)";
+    } else {
+      regexSource += ch.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+    }
+  }
+
+  regexSource += "$";
+  const regex = new RegExp(regexSource);
+
+  return {
+    match(path: string) {
+      const m = path.match(regex);
+      if (!m) return null;
+      const params: Record<string, string> = {};
+      paramNames.forEach((name, idx) => {
+        params[name] = m[idx + 1];
+      });
+      return params;
+    },
+    reverse(params: Record<string, string>) {
+      let url = "";
+      for (let i = 0; i < pattern.length; i++) {
+        const ch = pattern[i];
+        if (ch === ":") {
+          let name = "";
+          i++;
+          while (i < pattern.length && /[A-Za-z0-9_]/.test(pattern[i])) {
+            name += pattern[i++];
+          }
+          i--;
+          url += params[name];
+        } else if (ch === "*") {
+          let name = "";
+          i++;
+          while (i < pattern.length && /[A-Za-z0-9_]/.test(pattern[i])) {
+            name += pattern[i++];
+          }
+          i--;
+          url += params[name];
+        } else {
+          url += ch;
+        }
+      }
+      return url;
+    },
+  };
 }
 
-
-export default initRouter
+export default initRouter;

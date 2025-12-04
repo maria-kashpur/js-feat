@@ -1,5 +1,6 @@
 import appConstants from '../common/constants'
-import { goTo, routes } from '../router'
+import { goTo } from '../router'
+import { routes } from '../router/routes'
 import { highlightText } from '../common/utils'
 import { getUser, setUser } from '../service/users'
 import { getUserById } from '../api/usersApi'

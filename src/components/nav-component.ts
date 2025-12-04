@@ -1,5 +1,6 @@
 import appConstants from '../common/constants'
-import { goTo, render, routes } from '../router'
+import { goTo } from '../router'
+import { routes } from '../router/routes'
 import {dialogTypes} from './modal-dialog'
 
 const EVENTS = {

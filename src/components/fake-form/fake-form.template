@@ -1,0 +1,41 @@
+<style>
+  .wrapper{
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      text-align: center;
+    }
+    .form{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 10px;
+      border: 1px solid #ccc;
+      
+      border-radius: 8px;
+      margin: 10px;
+      font-size: 10px;
+      font-family: arial;
+    }
+
+    h4{
+        text-align: center;
+    }
+    input{
+      margin-bottom: 5px;
+    }
+</style>
+<div class="form-block">
+   <div class="form">
+      <h4 class="title"></h4>
+      <input placeholder="User name" class="input-text">
+      <input type="password" placeholder="password" class="input-password">
+      <div class="buttons">
+          <button class='ok-button'>Ok</button>
+          <button class='cancel-button'>Cancel</button>
+      </div>
+    </div>
+</div>
